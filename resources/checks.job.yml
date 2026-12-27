@@ -1,0 +1,41 @@
+# Paused until you turn it on. Set the parameter `only` to a check name to run just that one.
+resources:
+  jobs:
+    checks:
+      name: mining_process_agents_checks
+      max_concurrent_runs: 1
+      performance_target: STANDARD
+      tags:
+        aidevkit_project: ai-dev-kit
+      trigger:
+        pause_status: PAUSED
+        periodic:
+          interval: 1
+          unit: DAYS
+      parameters:
+      - name: only
+        default: ''
+      tasks:
+      - task_key: run_checks
+        spark_python_task:
+          python_file: ../src/run_checks.py
+          parameters:
+          - --catalog
+          - ${var.catalog}
+          - --schema
+          - ${var.schema}
+          - --root
+          - ${workspace.file_path}
+          - --model
+          - ${var.model}
+          - --only
+          - '{{job.parameters.only}}'
+        environment_key: default
+        max_retries: 0
+        disable_auto_optimization: true
+      environments:
+      - environment_key: default
+        spec:
+          environment_version: '6'
+          dependencies:
+          - pyyaml==6.0.2

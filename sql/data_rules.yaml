@@ -1,0 +1,17 @@
+must_have_rows: [assets, erp_work_orders, maintenance_logs, telemetry_stream, inventory_levels, work_order_parts_edge, warranty_entitlements, warranty_claims, contracts, contract_clauses, contract_transactions, invoices, rebate_claims, crusher_states, metallurgical_recovery, geological_block_models, drill_holes, drill_assay_logs, haul_cycle_log, haulage_routes, fleet_vehicles, safety_incidents, biometric_fatigue_logs, radio_communications, plan_versions, plan_assumptions, plan_scenarios, contained_metal_price_deck]
+keys:
+  - {child: erp_work_orders.asset_id, parent: assets.asset_id}
+  - {child: maintenance_logs.work_order_id, parent: erp_work_orders.work_order_id}
+  - {child: work_order_parts_edge.work_order_id, parent: erp_work_orders.work_order_id}
+  - {child: work_order_parts_edge.part_number, parent: inventory_levels.part_number}
+  - {child: warranty_claims.entitlement_id, parent: warranty_entitlements.entitlement_id}
+  - {child: warranty_claims.work_order_id, parent: erp_work_orders.work_order_id}
+  - {child: contract_transactions.contract_id, parent: contracts.contract_id}
+  - {child: contract_clauses.contract_id, parent: contracts.contract_id}
+  - {child: rebate_claims.contract_id, parent: contracts.contract_id}
+  - {child: drill_assay_logs.drill_hole_id, parent: drill_holes.drill_hole_id}
+  - {child: haul_cycle_log.route_id, parent: haulage_routes.route_id}
+  - {child: plan_assumptions.plan_version_id, parent: plan_versions.plan_version_id}
+  - {child: plan_scenarios.plan_version_id, parent: plan_versions.plan_version_id}
+  - {child: telemetry_stream.asset_id, parent: assets.asset_id}
+  - {child: lube_samples.work_order_id, parent: erp_work_orders.work_order_id}

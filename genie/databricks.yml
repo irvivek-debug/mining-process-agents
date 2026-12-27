@@ -1,0 +1,21 @@
+# Deploy after the setup job has run once, from inside this folder.
+bundle:
+  name: mining_process_agents_genie
+include:
+- resources/*.yml
+variables:
+  catalog:
+    description: Unity Catalog catalog to use. There is no default on purpose.
+  schema:
+    description: Schema for the tables. It must exist already.
+    default: mining_data
+  warehouse_id:
+    description: SQL warehouse that Genie uses.
+targets:
+  dev:
+    mode: development
+    default: true
+  prod:
+    mode: production
+    workspace:
+      root_path: /Workspace/Shared/.bundle/${bundle.name}/${bundle.target}

@@ -1,0 +1,79 @@
+resources:
+  genie_spaces:
+    production_and_geology:
+      title: Production and geology
+      description: Haulage, crusher, recovery and block model. Made-up data.
+      warehouse_id: ${var.warehouse_id}
+      serialized_space:
+        version: 2
+        config:
+          sample_questions:
+          - id: 16df8dffcc4fd1e6d8398d4570f537c9
+            question:
+            - Which routes have the longest queues?
+          - id: 4c5c2a783992baa2512d0125b373e5ba
+            question:
+            - Does crusher gap change recovery?
+          - id: ea34746ed35f2878b15486a1c18c5efb
+            question:
+            - Where does the block model read too high? Use a 25 metre radius.
+        data_sources:
+          tables:
+          - identifier: ${var.catalog}.${var.schema}.haul_facts
+          - identifier: ${var.catalog}.${var.schema}.plant_facts
+          metric_views:
+          - identifier: ${var.catalog}.${var.schema}.haulage_metrics
+          - identifier: ${var.catalog}.${var.schema}.plant_metrics
+        instructions:
+          text_instructions:
+          - id: cc0bbf85e1a0aa83470aff308bd58f5c
+            content:
+            - 'The data is made up. Say so if someone asks whether it is real.
+
+              '
+            - 'Use haulage_metrics for truck trips and plant_metrics for the crusher and recovery.
+
+              '
+            - 'Say contained metal in your answers and avoid naming the metal.
+
+              '
+            - 'Recovery moving with crusher gap is a pattern in the data and does not prove a cause.
+
+              '
+            - 'You can read only. For decisions, point people to the open_proposals view.
+
+              '
+          example_question_sqls:
+          - id: 3f95512ab002ac642503ffe87c01b724
+            question:
+            - Which routes have the longest queues?
+            sql:
+            - SELECT route, MEASURE(trips) AS trips, MEASURE(queue_mins_per_trip) AS queue_mins FROM ${var.catalog}.${var.schema}.haulage_metrics
+              GROUP BY ALL ORDER BY queue_mins DESC
+          - id: ec4a1f3e0dfa3a086238b75d3ca002a6
+            question:
+            - Does crusher gap change recovery?
+            sql:
+            - SELECT crusher_gap, MEASURE(plant_days) AS days, MEASURE(mean_recovery_pct) AS recovery_pct FROM ${var.catalog}.${var.schema}.plant_metrics
+              GROUP BY ALL ORDER BY recovery_pct DESC
+          sql_functions:
+          - id: b2c14da76ea7bc699f3493e2db4ee085
+            identifier: ${var.catalog}.${var.schema}.grade_bias_by_rock
+        benchmarks:
+          questions:
+          - id: 3e08ec739f0bd1e437e5288a6d4aa47c
+            question:
+            - Which routes have the longest queues?
+            answer:
+            - format: SQL
+              content:
+              - SELECT route, MEASURE(trips) AS trips, MEASURE(queue_mins_per_trip) AS queue_mins FROM ${var.catalog}.${var.schema}.haulage_metrics
+                GROUP BY ALL ORDER BY queue_mins DESC
+          - id: 7f5af1ff4c09da2b677dfeeabe6cf7a7
+            question:
+            - Does crusher gap change recovery?
+            answer:
+            - format: SQL
+              content:
+              - SELECT crusher_gap, MEASURE(plant_days) AS days, MEASURE(mean_recovery_pct) AS recovery_pct FROM ${var.catalog}.${var.schema}.plant_metrics
+                GROUP BY ALL ORDER BY recovery_pct DESC

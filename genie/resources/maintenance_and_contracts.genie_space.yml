@@ -1,0 +1,73 @@
+resources:
+  genie_spaces:
+    maintenance_and_contracts:
+      title: Maintenance and contracts
+      description: Work orders, repair cost and prices paid against contracts. Made-up data.
+      warehouse_id: ${var.warehouse_id}
+      serialized_space:
+        version: 2
+        config:
+          sample_questions:
+          - id: 150e06a964be8062ddb042a90f55c441
+            question:
+            - Which assets cost the most to repair?
+          - id: 3ca1511365462fbf9ec3241c1f7e7040
+            question:
+            - How big is the backlog by priority?
+          - id: 7e87a7e4f082dd518e79d6719bbf1459
+            question:
+            - Which suppliers charged more than the agreed price?
+        data_sources:
+          tables:
+          - identifier: ${var.catalog}.${var.schema}.spend_facts
+          - identifier: ${var.catalog}.${var.schema}.work_order_facts
+          metric_views:
+          - identifier: ${var.catalog}.${var.schema}.contract_metrics
+          - identifier: ${var.catalog}.${var.schema}.maintenance_metrics
+        instructions:
+          text_instructions:
+          - id: ad5d871466cd6d121cc30428d28a6312
+            content:
+            - 'The data is made up. Say so if someone asks whether it is real.
+
+              '
+            - 'Use maintenance_metrics for work orders and contract_metrics for prices paid.
+
+              '
+            - 'The purchase data has no quantity, so overpaid amounts are per unit bought once. Say that when you give one.
+
+              '
+            - 'You can read only. For decisions, point people to the open_proposals view.
+
+              '
+          example_question_sqls:
+          - id: 1cc2af85f74f3464a084f759b74bd481
+            question:
+            - Which assets cost the most to repair?
+            sql:
+            - SELECT asset, MEASURE(work_orders) AS work_orders, MEASURE(repair_cost_usd) AS cost_usd FROM ${var.catalog}.${var.schema}.maintenance_metrics
+              GROUP BY ALL ORDER BY cost_usd DESC
+          - id: 4c246375c0eecafc7bf93150f9f3fd8c
+            question:
+            - Which suppliers charged more than the agreed price?
+            sql:
+            - SELECT vendor, MEASURE(purchases) AS purchases, MEASURE(purchases_above_agreed_price) AS above_agreed FROM ${var.catalog}.${var.schema}.contract_metrics
+              GROUP BY ALL ORDER BY above_agreed DESC
+        benchmarks:
+          questions:
+          - id: 86e312cfa524db7df0b4a14a4d18e316
+            question:
+            - Which suppliers charged more than the agreed price?
+            answer:
+            - format: SQL
+              content:
+              - SELECT vendor, MEASURE(purchases) AS purchases, MEASURE(purchases_above_agreed_price) AS above_agreed FROM ${var.catalog}.${var.schema}.contract_metrics
+                GROUP BY ALL ORDER BY above_agreed DESC
+          - id: cbcab58875fe0275b3113829bcb791b6
+            question:
+            - Which assets cost the most to repair?
+            answer:
+            - format: SQL
+              content:
+              - SELECT asset, MEASURE(work_orders) AS work_orders, MEASURE(repair_cost_usd) AS cost_usd FROM ${var.catalog}.${var.schema}.maintenance_metrics
+                GROUP BY ALL ORDER BY cost_usd DESC

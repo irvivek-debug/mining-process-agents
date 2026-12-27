@@ -1,0 +1,52 @@
+# Each number is defined here once. Genie, dashboards and SQL all read the same definition.
+maintenance_metrics:
+  source: work_order_facts
+  comment: Work orders, one row per order. Cost is in US dollars.
+  dimensions:
+    - {name: created_month, expr: "date_trunc('MONTH', created_date)"}
+    - {name: asset, expr: asset_id}
+    - {name: asset_type, expr: asset_type}
+    - {name: criticality, expr: criticality_rating}
+    - {name: priority, expr: priority}
+    - {name: order_status, expr: status}
+  measures:
+    - {name: work_orders, expr: COUNT(1)}
+    - {name: repair_cost_usd, expr: SUM(repair_cost)}
+    - {name: cost_per_order_usd, expr: "try_divide(MEASURE(repair_cost_usd), MEASURE(work_orders))"}
+    - {name: backlog, expr: "count_if(status IN ('OPEN', 'IN_PROGRESS'))", comment: Not finished and not cancelled}
+haulage_metrics:
+  source: haul_facts
+  comment: Truck trips by route and half day.
+  dimensions:
+    - {name: haul_date, expr: haul_date}
+    - {name: route, expr: route_id}
+    - {name: from_location, expr: source_location}
+    - {name: to_location, expr: destination_location}
+  measures:
+    - {name: trips, expr: SUM(trip_count)}
+    - {name: tonnes_total, expr: SUM(tonnes_moved)}
+    - {name: tonnes_per_trip, expr: "try_divide(MEASURE(tonnes_total), MEASURE(trips))"}
+    - {name: queue_mins_per_trip, expr: "try_divide(SUM(queue_minutes), SUM(trip_count))", comment: Weighted by trips}
+    - {name: cycle_mins_per_trip, expr: "try_divide(SUM(cycle_minutes), SUM(trip_count))", comment: Weighted by trips}
+plant_metrics:
+  source: plant_facts
+  comment: One row per day for the crusher and the concentrator.
+  dimensions:
+    - {name: plant_date, expr: plant_date}
+    - {name: crusher_gap, expr: "CASE WHEN gap_size_setting_mm <= 117 THEN 'Tight' WHEN gap_size_setting_mm >= 123 THEN 'Wide' ELSE 'Middle' END"}
+  measures:
+    - {name: plant_days, expr: COUNT(1)}
+    - {name: mean_recovery_pct, expr: AVG(recovery_rate_pct), comment: Plain average of days and not weighted by tonnes}
+    - {name: mean_feed_grade_pct, expr: AVG(feed_grade_pct)}
+contract_metrics:
+  source: spend_facts
+  comment: Prices paid against prices agreed. The data has no quantity, so amounts are per unit bought once.
+  dimensions:
+    - {name: vendor, expr: vendor_name}
+    - {name: part, expr: part_number}
+    - {name: contract_cover, expr: cover}
+    - {name: purchase_month, expr: "date_trunc('MONTH', transaction_date)"}
+  measures:
+    - {name: purchases, expr: COUNT(1)}
+    - {name: purchases_above_agreed_price, expr: count_if(paid_unit_price > agreed_unit_price)}
+    - {name: overpaid_per_unit_usd, expr: "SUM(greatest(paid_unit_price - agreed_unit_price, 0))"}

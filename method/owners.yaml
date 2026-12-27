@@ -1,0 +1,33 @@
+# Who owns each pack, and which results need a decision. A flag names the column and the test.
+p1-reliability: {area: Maintenance, role: Reliability engineer, decisions: {}}
+p2-planner:
+  area: Maintenance
+  role: Maintenance planner
+  decisions:
+    parts_stockout: {flag: {column: stock_level, op: "<=", value: 2}, action: Decide which of these parts to order now}
+p3-hse: {area: Safety, role: Safety manager, decisions: {}}
+p5-geologist:
+  area: Geology
+  role: Resource geologist
+  decisions:
+    bias_by_lithology: {flag: {column: variance_pct, op: "<=", value: -10}, action: Review the block model for this rock type before the next plan}
+p6-metallurgist: {area: Processing, role: Metallurgist, decisions: {}}
+p7-mine-controller:
+  area: Haulage
+  role: Mine controller
+  decisions:
+    payload_utilization: {flag: {column: mean_utilization_pct, op: "<", value: 85}, action: Check how trucks are loaded on these routes}
+p8-shift-supervisor: {area: Shift handover, role: Shift supervisor, decisions: {}}
+agt13-warranty:
+  area: Commercial
+  role: Warranty manager
+  decisions:
+    own_cost_repairs: {flag: {column: repair_cost_usd, op: ">=", value: 5000}, action: File the warranty claim before cover ends}
+agt14-contract-integrity:
+  area: Commercial
+  role: Contract manager
+  decisions:
+    price_variance: {flag: {column: leakage_usd, op: ">=", value: 100}, action: Ask the supplier to credit the overcharge}
+    rebate_entitlement: {flag: {column: unclaimed_rebate_usd, op: ">", value: 0}, action: Claim the rest of the rebate}
+    duplicate_payment: {flag: {column: pair_count, op: ">", value: 0}, action: Check these payments and recover any made twice}
+agt19-strategic-planning: {area: Planning, role: Head of planning, decisions: {}}

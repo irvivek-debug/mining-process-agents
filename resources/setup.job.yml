@@ -1,0 +1,44 @@
+# Run once, and again whenever you want fresh sample data. It overwrites the sample tables, never the decisions.
+resources:
+  jobs:
+    setup:
+      name: mining_process_agents_setup
+      max_concurrent_runs: 1
+      performance_target: STANDARD
+      tags:
+        aidevkit_project: ai-dev-kit
+      tasks:
+      - task_key: load_data
+        spark_python_task:
+          python_file: ../src/load_data.py
+          parameters:
+          - --catalog
+          - ${var.catalog}
+          - --schema
+          - ${var.schema}
+          - --root
+          - ${workspace.file_path}
+        environment_key: default
+        max_retries: 0
+        disable_auto_optimization: true
+      - task_key: build_model
+        depends_on:
+        - task_key: load_data
+        spark_python_task:
+          python_file: ../src/build_model.py
+          parameters:
+          - --catalog
+          - ${var.catalog}
+          - --schema
+          - ${var.schema}
+          - --root
+          - ${workspace.file_path}
+        environment_key: default
+        max_retries: 0
+        disable_auto_optimization: true
+      environments:
+      - environment_key: default
+        spec:
+          environment_version: '6'
+          dependencies:
+          - pyyaml==6.0.2
