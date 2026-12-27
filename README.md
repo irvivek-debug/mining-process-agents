@@ -50,3 +50,7 @@ The SQL in `method/` is written for Databricks. Install `pyspark` and Java 17 or
 The company, people, contracts and readings are made up. Value ranges in `docs/external-benchmarks.yaml` come from the published sources listed there.
 
 Process codes follow the APQC Process Classification Framework, version 7.2.2. Get the framework itself from APQC.
+
+## Licence
+
+Apache License 2.0, see `LICENSE`. It does not cover Cytoscape.js in `apps/shared/vendor/`, which has its own MIT licence there, the published figures in `docs/external-benchmarks.yaml`, or the APQC process codes and names, which belong to APQC.
